@@ -3,9 +3,13 @@
 #include "config.h"
 #include "pins.h"
 
+#include <WiFi.h>
+#include <Preferences.h>
 #include <ESP_WiFiManager.h>
 //#include <ESP_DoubleResetDetector.h>
 #include <ESPmDNS.h>
+#include <ESPAsyncWebServer.h>
+#include <ArduinoJson.h>
 
 #include "AlpacaServer.h"
 #include "meteo.h"
