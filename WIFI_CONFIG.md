@@ -1,168 +1,168 @@
-# Gestión WiFi Multi-AP - Alpaca ESP32 Safety Monitor
+# Multi-AP WiFi Management - Alpaca ESP32 Safety Monitor
 
-## 🎯 Características Principales
+## 🎯 Key Features
 
-El dispositivo incluye un **sistema avanzado de gestión WiFi** con soporte para **múltiples puntos de acceso** y gestión completa vía web.
+The device includes an **advanced WiFi management system** with support for **multiple access points** and complete web-based management.
 
-### ✅ Sistema Multi-AP (Hasta 3 Redes)
-- Configura **hasta 3 redes WiFi diferentes** con prioridad
-- El dispositivo intentará conectarse automáticamente en orden de prioridad
-- **3 intentos por cada red** antes de pasar a la siguiente
-- **10 segundos de timeout** por intento (configurable)
-- **5 segundos de espera** entre reintentos (configurable)
+### ✅ Multi-AP System (Up to 3 Networks)
+- Configure **up to 3 different WiFi networks** with priority
+- Device will automatically attempt connection in priority order
+- **3 attempts per network** before moving to the next
+- **10 second timeout** per attempt (configurable)
+- **5 second wait** between retries (configurable)
 
-### ✅ Portal Web de Gestión
-- **Interface web completa** en el puerto 8080
-- **Escaneo de redes** WiFi disponibles
-- **Añadir/eliminar redes** sin reprogramar
-- **Ver estado** de conexión en tiempo real
-- **Gestión de prioridades** de las 3 redes
+### ✅ Web Management Portal
+- **Complete web interface** on port 8080
+- **WiFi network scanning** for available networks
+- **Add/remove networks** without reprogramming
+- **Real-time connection status** viewing
+- **Priority management** for the 3 networks
 
-### ✅ Modo AP Automático (Fallback)
-- Si **las 3 redes fallan**, el dispositivo crea un punto de acceso
-- Permite reconfigurar credenciales sin cables
-- Portal web de configuración integrado
+### ✅ Automatic AP Mode (Fallback)
+- If **all 3 networks fail**, device creates an access point
+- Allows credential reconfiguration without cables
+- Integrated web configuration portal
 
-### ✅ Indicador LED de Estado
-- **LED apagado**: No conectado o en modo AP
-- **LED parpadeando**: Intentando conectar
-- **LED encendido fijo**: Conectado exitosamente
+### ✅ LED Status Indicator
+- **LED off**: Not connected or in AP mode
+- **LED blinking**: Attempting connection
+- **LED solid on**: Successfully connected
 
 ---
 
-## 🚀 Inicio Rápido
+## 🚀 Quick Start
 
-### Primera Configuración
+### Initial Setup
 
-#### Opción 1: Configurar en el código (antes de compilar)
+#### Option 1: Configure in code (before compiling)
 
-Edita `src/config.h` y define tus redes WiFi:
+Edit `src/config.h` and define your WiFi networks:
 
 ```cpp
-// Red WiFi 1 (prioridad alta)
-#define WIFI_SSID_1          "MiRedCasa"
-#define WIFI_PASS_1          "MiPassword123"
+// WiFi Network 1 (high priority)
+#define WIFI_SSID_1          "HomeNetwork"
+#define WIFI_PASS_1          "MyPassword123"
 
-// Red WiFi 2 (prioridad media)
-#define WIFI_SSID_2          "RedTrabajo"
+// WiFi Network 2 (medium priority)
+#define WIFI_SSID_2          "WorkNetwork"
 #define WIFI_PASS_2          "Password456"
 
-// Red WiFi 3 (prioridad baja - opcional)
-#define WIFI_SSID_3          "RedRespaldo"
-#define WIFI_PASS_3          "Respaldo789"
+// WiFi Network 3 (low priority - optional)
+#define WIFI_SSID_3          "BackupNetwork"
+#define WIFI_PASS_3          "Backup789"
 ```
 
-Compila y sube el código. El dispositivo se conectará automáticamente.
+Compile and upload the code. Device will connect automatically.
 
-#### Opción 2: Configurar vía portal web (primera vez)
+#### Option 2: Configure via web portal (first time)
 
-Si no defines redes en el código:
+If you don't define networks in code:
 
-1. El dispositivo creará un punto de acceso:
+1. Device will create an access point:
    - **SSID**: `alpaca_esp32_config`
-   - **Contraseña**: `alpaca123`
+   - **Password**: `alpaca123`
 
-2. Conéctate a esta red WiFi
+2. Connect to this WiFi network
 
-3. Abre `http://192.168.4.1` en tu navegador
+3. Open `http://192.168.4.1` in your browser
 
-4. Configura tu red WiFi desde el portal
+4. Configure your WiFi network from the portal
 
 ---
 
-## 🌐 Portal Web de Gestión
+## 🌐 Web Management Portal
 
-Una vez conectado a la red WiFi, accede al portal de gestión:
+Once connected to WiFi, access the management portal:
 
 ```
-http://[IP_DEL_DISPOSITIVO]:8080
+http://[DEVICE_IP]:8080
 ```
 
-O usando mDNS:
+Or using mDNS:
 
 ```
 http://alpaca_esp32.local:8080
 ```
 
-### Funcionalidades del Portal:
+### Portal Features:
 
-#### 📊 Estado de Conexión
-- Ver si está conectado o desconectado
-- SSID actual
-- Dirección IP asignada
-- Intensidad de señal (dBm)
-- Hostname del dispositivo
+#### 📊 Connection Status
+- View connected/disconnected status
+- Current SSID
+- Assigned IP address
+- Signal strength (dBm)
+- Device hostname
 
-#### 📋 Redes Configuradas
-- Lista de las 3 redes WiFi guardadas
-- Posición y prioridad de cada red
-- Opción para eliminar redes
+#### 📋 Configured Networks
+- List of 3 saved WiFi networks
+- Position and priority of each network
+- Option to remove networks
 
-#### ➕ Añadir Nueva Red
-- Campo para SSID
-- Campo para contraseña
-- Selector de posición (1, 2 o 3)
-- Prioridad según posición:
-  - **Posición 1**: Prioridad Alta (se intenta primero)
-  - **Posición 2**: Prioridad Media
-  - **Posición 3**: Prioridad Baja
+#### ➕ Add New Network
+- SSID field
+- Password field
+- Position selector (1, 2, or 3)
+- Priority by position:
+  - **Position 1**: High Priority (tried first)
+  - **Position 2**: Medium Priority
+  - **Position 3**: Low Priority
 
-#### 🔍 Escanear Redes WiFi
-- Botón para escanear redes cercanas
-- Muestra intensidad de señal
-- Indica si está protegida o abierta
-- Botón "Usar" para autocompletar SSID
+#### 🔍 Scan WiFi Networks
+- Button to scan nearby networks
+- Shows signal strength
+- Indicates if protected or open
+- "Use" button to auto-fill SSID
 
-#### 🔄 Reconectar
-- Reinicia el dispositivo para aplicar cambios
-- Útil después de modificar credenciales
+#### 🔄 Reconnect
+- Restart device to apply changes
+- Useful after modifying credentials
 
 ---
 
-## 🔄 Comportamiento de Conexión
+## 🔄 Connection Behavior
 
-### Secuencia de Conexión
+### Connection Sequence
 
-Cuando el dispositivo arranca, sigue esta lógica:
+When device boots, it follows this logic:
 
 ```
-1. Cargar credenciales guardadas o predefinidas
-2. ¿Hay redes configuradas?
-   NO → Entrar en modo AP fallback
-   SÍ → Continuar
+1. Load saved or predefined credentials
+2. Are networks configured?
+   NO → Enter fallback AP mode
+   YES → Continue
 
-3. Para cada red (en orden 1 → 2 → 3):
-   a. Intentar conectar (intento 1 de 3)
-   b. ¿Conectado? SÍ → FIN ✅
-   c. NO → Esperar 5 segundos
-   d. Intentar conectar (intento 2 de 3)
-   e. ¿Conectado? SÍ → FIN ✅
-   f. NO → Esperar 5 segundos
-   g. Intentar conectar (intento 3 de 3)
-   h. ¿Conectado? SÍ → FIN ✅
-   i. NO → Pasar a la siguiente red
+3. For each network (in order 1 → 2 → 3):
+   a. Try to connect (attempt 1 of 3)
+   b. Connected? YES → END ✅
+   c. NO → Wait 5 seconds
+   d. Try to connect (attempt 2 of 3)
+   e. Connected? YES → END ✅
+   f. NO → Wait 5 seconds
+   g. Try to connect (attempt 3 of 3)
+   h. Connected? YES → END ✅
+   i. NO → Move to next network
 
-4. ¿Se conectó a alguna red?
-   NO → Entrar en modo AP fallback
-   SÍ → Iniciar servidor web y mDNS
+4. Did it connect to any network?
+   NO → Enter fallback AP mode
+   YES → Start web server and mDNS
 ```
 
-### Ejemplo de Salida Serial
+### Serial Output Examples
 
-#### Conexión exitosa (Red 1):
+#### Successful connection (Network 1):
 ```
 # ========================================
 # WiFi Multi-AP Connection Manager
 # ========================================
 # Configured networks:
-#   [1] MiRedCasa
-#   [2] RedTrabajo
-#   [3] RedRespaldo
+#   [1] HomeNetwork
+#   [2] WorkNetwork
+#   [3] BackupNetwork
 # Total networks to try: 3
 # ========================================
 # Network 1 of 3
 # ----------------------------------------
-# Trying to connect to: MiRedCasa
+# Trying to connect to: HomeNetwork
 #   Attempt 1 of 3
 #   SUCCESS! Connected to WiFi
 #   IP Address: 192.168.1.100
@@ -175,11 +175,11 @@ Cuando el dispositivo arranca, sigue esta lógica:
 # Access at: http://192.168.1.100:8080
 ```
 
-#### Fallo Red 1, éxito Red 2:
+#### Network 1 fails, Network 2 succeeds:
 ```
 # Network 1 of 3
 # ----------------------------------------
-# Trying to connect to: MiRedCasa
+# Trying to connect to: HomeNetwork
 #   Attempt 1 of 3
 #   Failed
 #   Retrying in 5 seconds...
@@ -188,10 +188,10 @@ Cuando el dispositivo arranca, sigue esta lógica:
 #   Retrying in 5 seconds...
 #   Attempt 3 of 3
 #   Failed
-# Failed to connect to MiRedCasa
+# Failed to connect to HomeNetwork
 # Network 2 of 3
 # ----------------------------------------
-# Trying to connect to: RedTrabajo
+# Trying to connect to: WorkNetwork
 #   Attempt 1 of 3
 #   SUCCESS! Connected to WiFi
 #   IP Address: 192.168.0.50
@@ -201,14 +201,14 @@ Cuando el dispositivo arranca, sigue esta lógica:
 # ========================================
 ```
 
-#### Todas las redes fallan (modo AP):
+#### All networks fail (AP mode):
 ```
 # Network 3 of 3
 # ----------------------------------------
-# Trying to connect to: RedRespaldo
+# Trying to connect to: BackupNetwork
 #   Attempt 3 of 3
 #   Failed
-# Failed to connect to RedRespaldo
+# Failed to connect to BackupNetwork
 # ========================================
 # ALL NETWORKS FAILED
 # ========================================
@@ -223,120 +223,120 @@ Cuando el dispositivo arranca, sigue esta lógica:
 
 ---
 
-## ⚙️ Configuración Avanzada
+## ⚙️ Advanced Configuration
 
-### Parámetros en `src/config.h`
+### Parameters in `src/config.h`
 
 ```cpp
-// Configuración WiFi Multi-AP
-#define WIFI_MAX_APS         3        // Número máximo de redes (NO CAMBIAR)
-#define WIFI_MAX_RETRIES     3        // Intentos por cada red (2-5 recomendado)
-#define WIFI_RETRY_DELAY     5000     // ms entre reintentos (3000-10000)
-#define WIFI_CONNECT_TIMEOUT 10       // Segundos por intento (5-15)
+// Multi-AP WiFi Configuration
+#define WIFI_MAX_APS         3        // Maximum networks (DO NOT CHANGE)
+#define WIFI_MAX_RETRIES     3        // Attempts per network (2-5 recommended)
+#define WIFI_RETRY_DELAY     5000     // ms between retries (3000-10000)
+#define WIFI_CONNECT_TIMEOUT 10       // Seconds per attempt (5-15)
 
-// Punto de acceso fallback
+// Fallback access point
 #define AP_SSID              "alpaca_esp32_config"
-#define AP_PASSWORD          "alpaca123"  // Mínimo 8 caracteres
+#define AP_PASSWORD          "alpaca123"  // Minimum 8 characters
 
-// Credenciales WiFi predefinidas (opcional)
-#define WIFI_SSID_1          "TuRedWiFi"
-#define WIFI_PASS_1          "TuPassword"
+// Predefined WiFi credentials (optional)
+#define WIFI_SSID_1          "YourNetwork"
+#define WIFI_PASS_1          "YourPassword"
 
-#define WIFI_SSID_2          ""  // Vacío = no configurada
+#define WIFI_SSID_2          ""  // Empty = not configured
 #define WIFI_PASS_2          ""
 
 #define WIFI_SSID_3          ""
 #define WIFI_PASS_3          ""
 ```
 
-### Ejemplos de Configuración
+### Configuration Examples
 
-#### Conexión rápida (menos espera):
+#### Fast connection (less waiting):
 ```cpp
-#define WIFI_MAX_RETRIES     2     // Solo 2 intentos por red
-#define WIFI_RETRY_DELAY     3000  // 3 segundos entre intentos
-#define WIFI_CONNECT_TIMEOUT 8     // 8 segundos timeout
+#define WIFI_MAX_RETRIES     2     // Only 2 attempts per network
+#define WIFI_RETRY_DELAY     3000  // 3 seconds between attempts
+#define WIFI_CONNECT_TIMEOUT 8     // 8 second timeout
 ```
 
-#### Conexión persistente (más tolerante):
+#### Persistent connection (more tolerant):
 ```cpp
-#define WIFI_MAX_RETRIES     5      // 5 intentos por red
-#define WIFI_RETRY_DELAY     8000   // 8 segundos entre intentos
-#define WIFI_CONNECT_TIMEOUT 15     // 15 segundos timeout
+#define WIFI_MAX_RETRIES     5      // 5 attempts per network
+#define WIFI_RETRY_DELAY     8000   // 8 seconds between attempts
+#define WIFI_CONNECT_TIMEOUT 15     // 15 second timeout
 ```
 
-#### Solo usar 1 red:
+#### Use only 1 network:
 ```cpp
-#define WIFI_SSID_1          "MiRed"
+#define WIFI_SSID_1          "MyNetwork"
 #define WIFI_PASS_1          "Password"
 
-#define WIFI_SSID_2          ""  // Dejar vacío
+#define WIFI_SSID_2          ""  // Leave empty
 #define WIFI_PASS_2          ""
 
-#define WIFI_SSID_3          ""  // Dejar vacío
+#define WIFI_SSID_3          ""  // Leave empty
 #define WIFI_PASS_3          ""
 ```
 
 ---
 
-## 🛠️ Gestión de Redes
+## 🛠️ Network Management
 
-### Añadir Red vía Portal Web
+### Add Network via Web Portal
 
-1. Accede a `http://[IP]:8080`
-2. En la sección "Añadir Nueva Red":
-   - Introduce el **SSID** (nombre de la red)
-   - Introduce la **contraseña**
-   - Selecciona **posición** (1, 2 o 3)
-3. Click en **"➕ Añadir Red"**
-4. La red se guarda automáticamente en la memoria
-5. Click en **"🔌 Reconectar"** para aplicar cambios
+1. Access `http://[IP]:8080`
+2. In "Add New Network" section:
+   - Enter **SSID** (network name)
+   - Enter **password**
+   - Select **position** (1, 2, or 3)
+3. Click **"➕ Add Network"**
+4. Network is automatically saved to memory
+5. Click **"🔌 Reconnect"** to apply changes
 
-### Eliminar Red vía Portal Web
+### Remove Network via Web Portal
 
-1. Accede a `http://[IP]:8080`
-2. En "Redes Configuradas" verás la lista
-3. Click en **"🗑️ Eliminar"** junto a la red
-4. Confirma la eliminación
-5. Click en **"🔌 Reconectar"** para aplicar cambios
+1. Access `http://[IP]:8080`
+2. In "Configured Networks" you'll see the list
+3. Click **"🗑️ Remove"** next to the network
+4. Confirm removal
+5. Click **"🔌 Reconnect"** to apply changes
 
-### Cambiar Prioridad de Red
+### Change Network Priority
 
-Para cambiar la prioridad, simplemente elimina y vuelve a añadir la red en la posición deseada.
+To change priority, simply remove and re-add the network in the desired position.
 
-### Escanear Redes Cercanas
+### Scan Nearby Networks
 
-1. Accede a `http://[IP]:8080`
-2. En "Redes WiFi Disponibles" click en **"🔍 Escanear Redes"**
-3. Espera unos segundos (el ESP32 escaneará)
-4. Verás una tabla con:
-   - SSID de cada red
-   - Intensidad de señal (fuerte/media/débil)
-   - Tipo de seguridad
-5. Click en **"📥 Usar"** para autocompletar el formulario
+1. Access `http://[IP]:8080`
+2. In "Available WiFi Networks" click **"🔍 Scan Networks"**
+3. Wait a few seconds (ESP32 will scan)
+4. You'll see a table with:
+   - SSID of each network
+   - Signal strength (strong/medium/weak)
+   - Security type
+5. Click **"📥 Use"** to auto-fill the form
 
 ---
 
-## 🔐 Almacenamiento de Credenciales
+## 🔐 Credential Storage
 
-### Dónde se Guardan
+### Where They're Stored
 
-Las credenciales WiFi se almacenan en la **memoria no volátil (NVS)** del ESP32 usando la biblioteca `Preferences`.
+WiFi credentials are stored in **ESP32 non-volatile memory (NVS)** using the `Preferences` library.
 
 - **Namespace**: `wifi`
 - **Keys**:
-  - `ssid0`, `pass0` → Red 1
-  - `ssid1`, `pass1` → Red 2
-  - `ssid2`, `pass2` → Red 3
+  - `ssid0`, `pass0` → Network 1
+  - `ssid1`, `pass1` → Network 2
+  - `ssid2`, `pass2` → Network 3
 
-### Prioridad de Carga
+### Loading Priority
 
-1. **Primero**: Intenta cargar desde NVS (credenciales guardadas vía web)
-2. **Si no hay**: Usa las predefinidas en `config.h`
+1. **First**: Try to load from NVS (credentials saved via web)
+2. **If none**: Use predefined ones from `config.h`
 
-### Borrar Credenciales Guardadas
+### Clear Saved Credentials
 
-Para borrar todas las credenciales guardadas:
+To clear all saved credentials:
 
 ```cpp
 Preferences preferences;
@@ -345,7 +345,7 @@ preferences.clear();
 preferences.end();
 ```
 
-O simplemente reflashea el dispositivo:
+Or simply reflash the device:
 ```bash
 platformio run --target erase
 platformio run --target upload
@@ -353,235 +353,235 @@ platformio run --target upload
 
 ---
 
-## 🚨 Solución de Problemas
+## 🚨 Troubleshooting
 
-### No puedo acceder al portal web
+### Cannot access web portal
 
-**Síntomas**: El navegador no carga `http://[IP]:8080`
+**Symptoms**: Browser doesn't load `http://[IP]:8080`
 
-**Soluciones**:
-1. Verifica que el dispositivo está conectado:
-   - Revisa el monitor serial
-   - Busca el mensaje `# WiFi Connection Successful!`
-2. Verifica la IP en el monitor serial
-3. Intenta con mDNS: `http://alpaca_esp32.local:8080`
-4. Asegúrate de estar en la misma red WiFi
-5. Verifica que el puerto 8080 no esté bloqueado
+**Solutions**:
+1. Verify device is connected:
+   - Check serial monitor
+   - Look for message `# WiFi Connection Successful!`
+2. Verify IP in serial monitor
+3. Try with mDNS: `http://alpaca_esp32.local:8080`
+4. Ensure you're on the same WiFi network
+5. Verify port 8080 isn't blocked
 
-### El dispositivo no se conecta a ninguna red
+### Device doesn't connect to any network
 
-**Síntomas**: Siempre entra en modo AP
+**Symptoms**: Always enters AP mode
 
-**Soluciones**:
-1. Verifica las credenciales en `config.h`
-2. Verifica que el SSID y contraseña son correctos
-3. Asegúrate de que las redes están en alcance
-4. Revisa el monitor serial para ver intentos de conexión
-5. Aumenta `WIFI_CONNECT_TIMEOUT` a 15 segundos
-6. Reduce la distancia al router
+**Solutions**:
+1. Verify credentials in `config.h`
+2. Verify SSID and password are correct
+3. Ensure networks are in range
+4. Check serial monitor to see connection attempts
+5. Increase `WIFI_CONNECT_TIMEOUT` to 15 seconds
+6. Reduce distance to router
 
-### El LED no funciona
+### LED doesn't work
 
-**Síntomas**: El LED WiFi nunca se enciende
+**Symptoms**: WiFi LED never lights up
 
-**Soluciones**:
-1. Verifica que el pin 23 está disponible
-2. Cambia el pin en `src/pins.h`:
+**Solutions**:
+1. Verify pin 23 is available
+2. Change pin in `src/pins.h`:
    ```cpp
-   #define PIN_WIFI_LED 2  // Usa GPIO2 o cualquier otro
+   #define PIN_WIFI_LED 2  // Use GPIO2 or any other
    ```
-3. Verifica que el LED está conectado correctamente
+3. Verify LED is connected correctly
 
-### Las redes guardadas no se cargan
+### Saved networks not loading
 
-**Síntomas**: El dispositivo no recuerda las redes configuradas
+**Symptoms**: Device doesn't remember configured networks
 
-**Soluciones**:
-1. Borra la partición NVS:
+**Solutions**:
+1. Erase NVS partition:
    ```bash
    platformio run --target erase
    ```
-2. Vuelve a subir el código
-3. Reconfigura las redes vía portal web
+2. Re-upload code
+3. Reconfigure networks via web portal
 
-### El portal web no se actualiza
+### Web portal doesn't update
 
-**Síntomas**: Los cambios no se reflejan en la interfaz
+**Symptoms**: Changes not reflected in interface
 
-**Soluciones**:
-1. Haz click en "🔄 Actualizar Estado"
-2. Recarga la página (F5 o Ctrl+R)
-3. Limpia la caché del navegador
-4. Prueba en modo incógnito
+**Solutions**:
+1. Click "🔄 Refresh Status"
+2. Reload page (F5 or Ctrl+R)
+3. Clear browser cache
+4. Try in incognito mode
 
-### Error "Posición inválida" al añadir red
+### "Invalid position" error when adding network
 
-**Síntomas**: El portal muestra error al añadir red
+**Symptoms**: Portal shows error when adding network
 
-**Soluciones**:
-1. Asegúrate de seleccionar posición 1, 2 o 3
-2. No intentes añadir más de 3 redes
-3. Elimina una red existente antes de añadir otra
-
----
-
-## 📡 Integración con ASCOM Alpaca
-
-El sistema WiFi funciona en paralelo con el servidor ALPACA:
-
-- **Puerto 8080**: Portal de gestión WiFi
-- **Puerto 80**: Servidor ALPACA HTTP
-- **Puerto 32227**: ALPACA UDP Discovery
-- **Puerto 3117**: TCP Server (si aplica)
-
-Todos los servicios están disponibles una vez conectado a WiFi.
+**Solutions**:
+1. Ensure you select position 1, 2, or 3
+2. Don't try to add more than 3 networks
+3. Remove an existing network before adding another
 
 ---
 
-## 🔄 Flujo Completo de Uso
+## 📡 ASCOM Alpaca Integration
 
-### Caso 1: Primera vez, sin credenciales
+WiFi system works in parallel with ALPACA server:
 
-```
-1. Flashear código → Dispositivo arranca
-2. No hay redes configuradas → Modo AP
-3. Conectar a "alpaca_esp32_config" (password: alpaca123)
-4. Abrir http://192.168.4.1
-5. Configurar redes vía portal web
-6. Guardar y reiniciar
-7. Dispositivo se conecta a la red configurada
-8. Acceder a http://[IP]:8080 para gestión futura
-```
+- **Port 8080**: WiFi management portal
+- **Port 80**: ALPACA HTTP server
+- **Port 32227**: ALPACA UDP Discovery
+- **Port 3117**: TCP Server (if applicable)
 
-### Caso 2: Redes predefinidas en código
+All services available once connected to WiFi.
 
-```
-1. Editar config.h con credenciales
-2. Flashear código → Dispositivo arranca
-3. Intenta conectar a Red 1, 2, 3 en orden
-4. Se conecta a la primera disponible
-5. Portal web disponible en http://[IP]:8080
-6. Gestión completa vía web sin reprogramar
-```
+---
 
-### Caso 3: Cambiar de red WiFi
+## 🔄 Complete Usage Flow
+
+### Case 1: First time, no credentials
 
 ```
-1. Acceder a http://[IP]:8080
-2. Eliminar red antigua
-3. Añadir nueva red en posición 1
-4. Click en "Reconectar"
-5. Dispositivo se reinicia y conecta a nueva red
+1. Flash code → Device boots
+2. No networks configured → AP mode
+3. Connect to "alpaca_esp32_config" (password: alpaca123)
+4. Open http://192.168.4.1
+5. Configure networks via web portal
+6. Save and restart
+7. Device connects to configured network
+8. Access http://[IP]:8080 for future management
 ```
 
-### Caso 4: Red temporal (viaje, nuevo lugar)
+### Case 2: Predefined networks in code
 
 ```
-1. Añadir nueva red en posición 3 (baja prioridad)
-2. Reconectar
-3. Cuando vuelvas a casa, la red principal (posición 1) tendrá prioridad
-4. No necesitas eliminar la red temporal si hay espacio
+1. Edit config.h with credentials
+2. Flash code → Device boots
+3. Tries to connect to Network 1, 2, 3 in order
+4. Connects to first available
+5. Web portal available at http://[IP]:8080
+6. Complete management via web without reprogramming
+```
+
+### Case 3: Change WiFi network
+
+```
+1. Access http://[IP]:8080
+2. Remove old network
+3. Add new network in position 1
+4. Click "Reconnect"
+5. Device restarts and connects to new network
+```
+
+### Case 4: Temporary network (travel, new location)
+
+```
+1. Add new network in position 3 (low priority)
+2. Reconnect
+3. When you return home, main network (position 1) will have priority
+4. No need to remove temporary network if there's space
 ```
 
 ---
 
-## 📊 Monitoreo y Logs
+## 📊 Monitoring and Logs
 
-### Via Monitor Serial
+### Via Serial Monitor
 
-Abre el monitor serial a **115200 baudios** para ver:
-- Estado de cada intento de conexión
-- Intensidad de señal al conectar
-- Errores de conexión
-- IP asignada
-- Estado del servidor web
+Open serial monitor at **115200 baud** to see:
+- Status of each connection attempt
+- Signal strength when connecting
+- Connection errors
+- Assigned IP
+- Web server status
 
-### Via Portal Web
+### Via Web Portal
 
-El portal web muestra en tiempo real:
-- Estado de conexión actual
-- SSID conectado
-- IP asignada
-- Intensidad de señal (RSSI)
-- Hostname del dispositivo
+Web portal shows in real-time:
+- Current connection status
+- Connected SSID
+- Assigned IP
+- Signal strength (RSSI)
+- Device hostname
 
 ---
 
-## 🎓 Conceptos Técnicos
+## 🎓 Technical Concepts
 
-### Sistema de Prioridades
+### Priority System
 
-El sistema intenta las redes en orden **1 → 2 → 3**:
+System tries networks in order **1 → 2 → 3**:
 
-- **Red 1**: Máxima prioridad (ej: WiFi de casa)
-- **Red 2**: Media prioridad (ej: WiFi del trabajo)
-- **Red 3**: Baja prioridad (ej: WiFi de respaldo/móvil)
+- **Network 1**: Maximum priority (e.g., home WiFi)
+- **Network 2**: Medium priority (e.g., work WiFi)
+- **Network 3**: Low priority (e.g., backup/mobile WiFi)
 
-**No se puede cambiar el orden una vez definido**, pero se puede:
-- Eliminar una red y añadirla en otra posición
-- Reorganizar eliminando y añadiendo
+**Order cannot be changed once defined**, but you can:
+- Remove a network and add it in another position
+- Reorganize by removing and adding
 
-### Reintentos por Red
+### Retries per Network
 
-Para cada red, el dispositivo hace **3 intentos**:
-- **Intento 1**: 10 segundos → Espera 5s
-- **Intento 2**: 10 segundos → Espera 5s
-- **Intento 3**: 10 segundos → Pasa a siguiente red
+For each network, device makes **3 attempts**:
+- **Attempt 1**: 10 seconds → Wait 5s
+- **Attempt 2**: 10 seconds → Wait 5s
+- **Attempt 3**: 10 seconds → Move to next network
 
-**Tiempo total por red**: 3 × (10s + 5s) = ~45 segundos
+**Total time per network**: 3 × (10s + 5s) = ~45 seconds
 
-**Tiempo total máximo**: 45s × 3 redes = **~135 segundos** (2 min 15s)
+**Maximum total time**: 45s × 3 networks = **~135 seconds** (2 min 15s)
 
-### Modo AP Fallback
+### Fallback AP Mode
 
-Si las 3 redes fallan:
+If all 3 networks fail:
 - WiFi.mode → `WIFI_AP`
 - SSID → `alpaca_esp32_config`
 - Password → `alpaca123`
 - IP → `192.168.4.1`
 - Portal → ESP_WiFiManager
 
-El dispositivo permanece en modo AP hasta que configures una red válida.
+Device remains in AP mode until you configure a valid network.
 
 ---
 
-## 🔮 Mejoras Futuras
+## 🔮 Future Improvements
 
-Ideas para extender el sistema:
+Ideas to extend the system:
 
-- [ ] Reconexión automática si se pierde WiFi durante operación
-- [ ] Indicador LED con patrones diferentes (rápido, lento, SOS)
-- [ ] Botón físico para forzar modo AP
-- [ ] Notificación por email al cambiar de red
-- [ ] Guardar historial de conexiones
-- [ ] Página de estadísticas (tiempo conectado, cambios de red)
-- [ ] API REST completa para integración externa
-- [ ] Soporte para WPA3 Enterprise
-- [ ] Balanceo automático según señal
-
----
-
-## 📝 Notas de Versión
-
-### v2.0 - Sistema Multi-AP
-- ✅ Soporte para hasta 3 redes WiFi
-- ✅ Portal web de gestión completa
-- ✅ Sistema de prioridades
-- ✅ Reintentos configurables
-- ✅ Modo AP fallback automático
-- ✅ Almacenamiento persistente en NVS
-- ✅ Escaneo de redes disponibles
-- ✅ Indicador LED de estado
-- ✅ Interface web responsive
-
-### v1.0 - Sistema Básico
-- Sistema WiFi simple con ESP_WiFiManager
-- Portal de configuración básico
-- Sin soporte multi-AP
+- [ ] Automatic reconnection if WiFi drops during operation
+- [ ] LED indicator with different patterns (fast, slow, SOS)
+- [ ] Physical button to force AP mode
+- [ ] Email notification when changing networks
+- [ ] Connection history logging
+- [ ] Statistics page (time connected, network changes)
+- [ ] Complete REST API for external integration
+- [ ] WPA3 Enterprise support
+- [ ] Automatic balancing by signal strength
 
 ---
 
-**Versión**: 2.0
-**Fecha**: 2025
-**Plataforma**: ESP32 con Arduino Framework
-**Dependencias**: ESP_WiFiManager, ESPAsyncWebServer, ArduinoJson, Preferences
+## 📝 Version Notes
+
+### v2.0 - Multi-AP System
+- ✅ Support for up to 3 WiFi networks
+- ✅ Complete web management portal
+- ✅ Priority system
+- ✅ Configurable retries
+- ✅ Automatic fallback AP mode
+- ✅ Persistent storage in NVS
+- ✅ Available network scanning
+- ✅ LED status indicator
+- ✅ Responsive web interface
+
+### v1.0 - Basic System
+- Simple WiFi system with ESP_WiFiManager
+- Basic configuration portal
+- No multi-AP support
+
+---
+
+**Version**: 2.0
+**Date**: 2025
+**Platform**: ESP32 with Arduino Framework
+**Dependencies**: ESP_WiFiManager, ESPAsyncWebServer, ArduinoJson, Preferences
