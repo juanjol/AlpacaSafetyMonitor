@@ -34,7 +34,7 @@ WiFiServer tcpServer(TCP_PORT);
 WiFiClient tcpClient;
 
 AlpacaServer alpacaServer("Alpaca_ESP32");
-AsyncWebServer wifiWebServer(8080);  // Servidor web para gestión WiFi en puerto 8080
+AsyncWebServer wifiWebServer(8080);  // Web server for WiFi management on port 8080
 /*
 Adafruit_BME280 bme;  // I2C
 Adafruit_MLX90614 mlx = Adafruit_MLX90614();
@@ -82,16 +82,16 @@ void loop() {
   delay(50); 
 }
 
-// Estructura para almacenar credenciales WiFi
+// Structure to store WiFi credentials
 struct WiFiCredentials {
   String ssid;
   String password;
 };
 
-// Cargar credenciales WiFi desde Preferences o usar predefinidas
+// Load WiFi credentials from Preferences or use predefined ones
 void loadWiFiCredentials(WiFiCredentials credentials[WIFI_MAX_APS]) {
   Preferences preferences;
-  preferences.begin("wifi", true);  // Modo solo lectura
+  preferences.begin("wifi", true);  // Read-only mode
 
   for (int i = 0; i < WIFI_MAX_APS; i++) {
     String ssidKey = "ssid" + String(i);
@@ -100,12 +100,12 @@ void loadWiFiCredentials(WiFiCredentials credentials[WIFI_MAX_APS]) {
     String savedSSID = preferences.getString(ssidKey.c_str(), "");
     String savedPass = preferences.getString(passKey.c_str(), "");
 
-    // Si hay credenciales guardadas, usarlas
+    // If saved credentials exist, use them
     if (savedSSID.length() > 0) {
       credentials[i].ssid = savedSSID;
       credentials[i].password = savedPass;
     }
-    // Si no, usar las predefinidas desde config.h
+    // Otherwise, use predefined ones from config.h
     else {
       if (i == 0) {
         credentials[i].ssid = WIFI_SSID_1;
@@ -123,10 +123,10 @@ void loadWiFiCredentials(WiFiCredentials credentials[WIFI_MAX_APS]) {
   preferences.end();
 }
 
-// Guardar credenciales WiFi en Preferences
+// Save WiFi credentials to Preferences
 void saveWiFiCredentials(WiFiCredentials credentials[WIFI_MAX_APS]) {
   Preferences preferences;
-  preferences.begin("wifi", false);  // Modo escritura
+  preferences.begin("wifi", false);  // Write mode
 
   for (int i = 0; i < WIFI_MAX_APS; i++) {
     String ssidKey = "ssid" + String(i);
@@ -140,7 +140,7 @@ void saveWiFiCredentials(WiFiCredentials credentials[WIFI_MAX_APS]) {
   Serial.println(F("# WiFi credentials saved to memory"));
 }
 
-// Intentar conectar a una red WiFi específica con reintentos
+// Try to connect to a specific WiFi network with retries
 bool tryConnectToWiFi(String ssid, String password, uint8_t maxRetries) {
   Serial.println(F("# ----------------------------------------"));
   Serial.print(F("# Trying to connect to: "));
@@ -158,16 +158,16 @@ bool tryConnectToWiFi(String ssid, String password, uint8_t maxRetries) {
 
     WiFi.begin(ssid.c_str(), password.c_str());
 
-    // Esperar conexión con timeout
+    // Wait for connection with timeout
     unsigned long startAttempt = millis();
     while (WiFi.status() != WL_CONNECTED &&
            millis() - startAttempt < (WIFI_CONNECT_TIMEOUT * 1000)) {
       delay(100);
-      digitalWrite(PIN_WIFI_LED, !digitalRead(PIN_WIFI_LED));  // Parpadeo
+      digitalWrite(PIN_WIFI_LED, !digitalRead(PIN_WIFI_LED));  // Blinking LED
     }
 
     if (WiFi.status() == WL_CONNECTED) {
-      digitalWrite(PIN_WIFI_LED, HIGH);  // LED encendido fijo
+      digitalWrite(PIN_WIFI_LED, HIGH);  // Solid LED on
       Serial.println(F("#   SUCCESS! Connected to WiFi"));
       Serial.print(F("#   IP Address: "));
       Serial.println(WiFi.localIP());
@@ -193,7 +193,7 @@ bool tryConnectToWiFi(String ssid, String password, uint8_t maxRetries) {
   return false;
 }
 
-// Iniciar modo AP fallback
+// Start fallback AP mode
 void startAPMode() {
   Serial.println(F("# ========================================"));
   Serial.println(F("# ENTERING FALLBACK ACCESS POINT MODE"));
@@ -217,7 +217,7 @@ void startAPMode() {
   }
 }
 
-// Función principal de configuración WiFi
+// Main WiFi setup function
 void setup_wifi()
 {
   pinMode(PIN_WIFI_LED, OUTPUT);
@@ -227,11 +227,11 @@ void setup_wifi()
   Serial.println(F("# WiFi Multi-AP Connection Manager"));
   Serial.println(F("# ========================================"));
 
-  // Cargar credenciales WiFi
+  // Load WiFi credentials
   WiFiCredentials credentials[WIFI_MAX_APS];
   loadWiFiCredentials(credentials);
 
-  // Mostrar credenciales configuradas
+  // Show configured credentials
   Serial.println(F("# Configured networks:"));
   int validNetworks = 0;
   for (int i = 0; i < WIFI_MAX_APS; i++) {
@@ -255,7 +255,7 @@ void setup_wifi()
   Serial.println(validNetworks);
   Serial.println(F("# ========================================"));
 
-  // Intentar conectar a cada red en orden
+  // Try to connect to each network in order
   bool connected = false;
   for (int i = 0; i < WIFI_MAX_APS && !connected; i++) {
     if (credentials[i].ssid.length() > 0) {
@@ -273,7 +273,7 @@ void setup_wifi()
         Serial.println(F("# WiFi Connection Successful!"));
         Serial.println(F("# ========================================"));
 
-        // Iniciar mDNS
+        // Start mDNS
         if(!MDNS.begin(HOSTNAME)) {
           Serial.println(F("# Warning: mDNS failed to start"));
         } else {
@@ -286,7 +286,7 @@ void setup_wifi()
     }
   }
 
-  // Si no se conectó a ninguna red, iniciar modo AP
+  // If no network connected, start AP mode
   if (!connected) {
     Serial.println(F("# ========================================"));
     Serial.println(F("# ALL NETWORKS FAILED"));
@@ -294,7 +294,7 @@ void setup_wifi()
     startAPMode();
   }
 
-  // Estado final del LED
+  // Final LED status
   if (WiFi.status() == WL_CONNECTED) {
     digitalWrite(PIN_WIFI_LED, HIGH);
   } else {
@@ -303,10 +303,10 @@ void setup_wifi()
 }
 
 // ========================================
-// PORTAL WEB DE GESTIÓN WiFi
+// WiFi MANAGEMENT WEB PORTAL
 // ========================================
 
-// Página HTML principal de gestión WiFi
+// Main WiFi management HTML page
 const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
 <html>
@@ -344,55 +344,55 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
 <body>
     <h1>📡 WiFi Manager - Alpaca ESP32</h1>
 
-    <!-- Estado de conexión -->
+    <!-- Connection status -->
     <div class="card">
-        <h2>Estado de Conexión</h2>
-        <div id="connectionStatus" class="status">Cargando...</div>
-        <button onclick="updateStatus()">🔄 Actualizar Estado</button>
-        <button onclick="reconnect()" class="success">🔌 Reconectar</button>
+        <h2>Connection Status</h2>
+        <div id="connectionStatus" class="status">Loading...</div>
+        <button onclick="updateStatus()">🔄 Refresh Status</button>
+        <button onclick="reconnect()" class="success">🔌 Reconnect</button>
     </div>
 
-    <!-- Redes configuradas -->
+    <!-- Configured networks -->
     <div class="card">
-        <h2>Redes Configuradas (Máximo 3)</h2>
-        <div id="configuredNetworks">Cargando...</div>
+        <h2>Configured Networks (Maximum 3)</h2>
+        <div id="configuredNetworks">Loading...</div>
     </div>
 
-    <!-- Añadir nueva red -->
+    <!-- Add new network -->
     <div class="card">
-        <h2>Añadir Nueva Red</h2>
+        <h2>Add New Network</h2>
         <div>
             <label>SSID:</label>
-            <input type="text" id="newSSID" placeholder="Nombre de la red WiFi">
+            <input type="text" id="newSSID" placeholder="WiFi network name">
         </div>
         <div>
-            <label>Contraseña:</label>
-            <input type="password" id="newPassword" placeholder="Contraseña">
+            <label>Password:</label>
+            <input type="password" id="newPassword" placeholder="Password">
         </div>
         <div>
-            <label>Posición (1-3):</label>
+            <label>Position (1-3):</label>
             <select id="newPosition">
-                <option value="0">Posición 1 (Prioridad Alta)</option>
-                <option value="1">Posición 2 (Prioridad Media)</option>
-                <option value="2">Posición 3 (Prioridad Baja)</option>
+                <option value="0">Position 1 (High Priority)</option>
+                <option value="1">Position 2 (Medium Priority)</option>
+                <option value="2">Position 3 (Low Priority)</option>
             </select>
         </div>
-        <button onclick="addNetwork()" class="success">➕ Añadir Red</button>
+        <button onclick="addNetwork()" class="success">➕ Add Network</button>
     </div>
 
-    <!-- Escanear redes -->
+    <!-- Scan networks -->
     <div class="card">
-        <h2>Redes WiFi Disponibles</h2>
-        <button onclick="scanNetworks()">🔍 Escanear Redes</button>
+        <h2>Available WiFi Networks</h2>
+        <button onclick="scanNetworks()">🔍 Scan Networks</button>
         <div id="loading">
             <div class="spinner"></div>
-            <p>Escaneando redes...</p>
+            <p>Scanning networks...</p>
         </div>
         <div id="availableNetworks"></div>
     </div>
 
     <script>
-        // Actualizar estado de conexión
+        // Update connection status
         async function updateStatus() {
             try {
                 const response = await fetch('/wifi/status');
@@ -402,23 +402,23 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
                 if (data.connected) {
                     statusDiv.className = 'status connected';
                     statusDiv.innerHTML = `
-                        <strong>✅ Conectado</strong><br>
+                        <strong>✅ Connected</strong><br>
                         SSID: ${data.ssid}<br>
                         IP: ${data.ip}<br>
-                        Señal: ${data.rssi} dBm<br>
+                        Signal: ${data.rssi} dBm<br>
                         Hostname: ${data.hostname}
                     `;
                 } else {
                     statusDiv.className = 'status disconnected';
-                    statusDiv.innerHTML = '<strong>❌ Desconectado</strong><br>El dispositivo no está conectado a ninguna red WiFi';
+                    statusDiv.innerHTML = '<strong>❌ Disconnected</strong><br>Device is not connected to any WiFi network';
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('Error al obtener el estado');
+                alert('Error fetching status');
             }
         }
 
-        // Listar redes configuradas
+        // List configured networks
         async function loadConfiguredNetworks() {
             try {
                 const response = await fetch('/wifi/list');
@@ -426,15 +426,15 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
 
                 const container = document.getElementById('configuredNetworks');
                 if (data.networks.length === 0) {
-                    container.innerHTML = '<p>No hay redes configuradas</p>';
+                    container.innerHTML = '<p>No networks configured</p>';
                 } else {
-                    let html = '<table><tr><th>Posición</th><th>SSID</th><th>Acciones</th></tr>';
+                    let html = '<table><tr><th>Position</th><th>SSID</th><th>Actions</th></tr>';
                     data.networks.forEach((net, index) => {
                         if (net.ssid) {
                             html += `<tr>
                                 <td>${index + 1}</td>
                                 <td>${net.ssid}</td>
-                                <td><button class="danger" onclick="removeNetwork(${index})">🗑️ Eliminar</button></td>
+                                <td><button class="danger" onclick="removeNetwork(${index})">🗑️ Remove</button></td>
                             </tr>`;
                         }
                     });
@@ -446,7 +446,7 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
             }
         }
 
-        // Escanear redes disponibles
+        // Scan available networks
         async function scanNetworks() {
             const loadingDiv = document.getElementById('loading');
             const resultsDiv = document.getElementById('availableNetworks');
@@ -461,17 +461,17 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
                 loadingDiv.style.display = 'none';
 
                 if (data.networks.length === 0) {
-                    resultsDiv.innerHTML = '<p>No se encontraron redes</p>';
+                    resultsDiv.innerHTML = '<p>No networks found</p>';
                 } else {
-                    let html = '<table><tr><th>SSID</th><th>Señal</th><th>Seguridad</th><th>Acciones</th></tr>';
+                    let html = '<table><tr><th>SSID</th><th>Signal</th><th>Security</th><th>Actions</th></tr>';
                     data.networks.forEach(net => {
                         const signalClass = net.rssi > -60 ? 'strong' : net.rssi > -75 ? 'medium' : 'weak';
-                        const signalText = net.rssi > -60 ? 'Fuerte' : net.rssi > -75 ? 'Media' : 'Débil';
+                        const signalText = net.rssi > -60 ? 'Strong' : net.rssi > -75 ? 'Medium' : 'Weak';
                         html += `<tr>
                             <td>${net.ssid}</td>
                             <td class="signal ${signalClass}">${net.rssi} dBm (${signalText})</td>
                             <td>${net.encryption}</td>
-                            <td><button onclick="useNetwork('${net.ssid}')">📥 Usar</button></td>
+                            <td><button onclick="useNetwork('${net.ssid}')">📥 Use</button></td>
                         </tr>`;
                     });
                     html += '</table>';
@@ -479,25 +479,25 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
                 }
             } catch (error) {
                 loadingDiv.style.display = 'none';
-                resultsDiv.innerHTML = '<p>Error al escanear redes</p>';
+                resultsDiv.innerHTML = '<p>Error scanning networks</p>';
                 console.error('Error:', error);
             }
         }
 
-        // Usar red escaneada
+        // Use scanned network
         function useNetwork(ssid) {
             document.getElementById('newSSID').value = ssid;
             window.scrollTo(0, document.querySelector('h2:nth-of-type(2)').offsetTop);
         }
 
-        // Añadir nueva red
+        // Add new network
         async function addNetwork() {
             const ssid = document.getElementById('newSSID').value;
             const password = document.getElementById('newPassword').value;
             const position = parseInt(document.getElementById('newPosition').value);
 
             if (!ssid) {
-                alert('Por favor, introduce un SSID');
+                alert('Please enter an SSID');
                 return;
             }
 
@@ -510,7 +510,7 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
 
                 const data = await response.json();
                 if (data.success) {
-                    alert('Red añadida correctamente');
+                    alert('Network added successfully');
                     document.getElementById('newSSID').value = '';
                     document.getElementById('newPassword').value = '';
                     loadConfiguredNetworks();
@@ -518,14 +518,14 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
                     alert('Error: ' + data.message);
                 }
             } catch (error) {
-                alert('Error al añadir red');
+                alert('Error adding network');
                 console.error('Error:', error);
             }
         }
 
-        // Eliminar red
+        // Remove network
         async function removeNetwork(position) {
-            if (!confirm('¿Estás seguro de eliminar esta red?')) return;
+            if (!confirm('Are you sure you want to remove this network?')) return;
 
             try {
                 const response = await fetch('/wifi/remove', {
@@ -536,30 +536,30 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
 
                 const data = await response.json();
                 if (data.success) {
-                    alert('Red eliminada');
+                    alert('Network removed');
                     loadConfiguredNetworks();
                 } else {
                     alert('Error: ' + data.message);
                 }
             } catch (error) {
-                alert('Error al eliminar red');
+                alert('Error removing network');
                 console.error('Error:', error);
             }
         }
 
-        // Reconectar
+        // Reconnect
         async function reconnect() {
-            if (!confirm('¿Reiniciar el dispositivo para reconectar?')) return;
+            if (!confirm('Restart device to reconnect?')) return;
 
             try {
                 await fetch('/wifi/reconnect', { method: 'POST' });
-                alert('Reiniciando... Espera 10 segundos y recarga la página.');
+                alert('Restarting... Wait 10 seconds and reload the page.');
             } catch (error) {
                 console.error('Error:', error);
             }
         }
 
-        // Cargar datos al inicio
+        // Load initial data
         updateStatus();
         loadConfiguredNetworks();
     </script>
@@ -567,14 +567,14 @@ const char WIFI_MANAGER_HTML[] PROGMEM = R"rawliteral(
 </html>
 )rawliteral";
 
-// Inicializar servidor web de gestión WiFi
+// Initialize WiFi management web server
 void setup_wifi_web_server() {
-  // Página principal
+  // Main page
   wifiWebServer.on("/", HTTP_GET, [](AsyncWebServerRequest *request){
     request->send_P(200, "text/html", WIFI_MANAGER_HTML);
   });
 
-  // Estado de conexión
+  // Connection status
   wifiWebServer.on("/wifi/status", HTTP_GET, [](AsyncWebServerRequest *request){
     StaticJsonDocument<200> doc;
     doc["connected"] = WiFi.status() == WL_CONNECTED;
@@ -588,7 +588,7 @@ void setup_wifi_web_server() {
     request->send(200, "application/json", response);
   });
 
-  // Listar redes configuradas
+  // List configured networks
   wifiWebServer.on("/wifi/list", HTTP_GET, [](AsyncWebServerRequest *request){
     WiFiCredentials credentials[WIFI_MAX_APS];
     loadWiFiCredentials(credentials);
@@ -607,7 +607,7 @@ void setup_wifi_web_server() {
     request->send(200, "application/json", response);
   });
 
-  // Escanear redes
+  // Scan networks
   wifiWebServer.on("/wifi/scan", HTTP_GET, [](AsyncWebServerRequest *request){
     int n = WiFi.scanNetworks();
 
@@ -618,7 +618,7 @@ void setup_wifi_web_server() {
       JsonObject net = networks.createNestedObject();
       net["ssid"] = WiFi.SSID(i);
       net["rssi"] = WiFi.RSSI(i);
-      net["encryption"] = (WiFi.encryptionType(i) == WIFI_AUTH_OPEN) ? "Abierta" : "Protegida";
+      net["encryption"] = (WiFi.encryptionType(i) == WIFI_AUTH_OPEN) ? "Open" : "Protected";
     }
 
     WiFi.scanDelete();
@@ -628,7 +628,7 @@ void setup_wifi_web_server() {
     request->send(200, "application/json", response);
   });
 
-  // Añadir red
+  // Add network
   wifiWebServer.on("/wifi/add", HTTP_POST, [](AsyncWebServerRequest *request){}, NULL,
     [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total){
       StaticJsonDocument<200> doc;
@@ -639,7 +639,7 @@ void setup_wifi_web_server() {
       int position = doc["position"];
 
       if (position < 0 || position >= WIFI_MAX_APS) {
-        request->send(400, "application/json", "{\"success\":false,\"message\":\"Posición inválida\"}");
+        request->send(400, "application/json", "{\"success\":false,\"message\":\"Invalid position\"}");
         return;
       }
 
@@ -653,7 +653,7 @@ void setup_wifi_web_server() {
     }
   );
 
-  // Eliminar red
+  // Remove network
   wifiWebServer.on("/wifi/remove", HTTP_POST, [](AsyncWebServerRequest *request){}, NULL,
     [](AsyncWebServerRequest *request, uint8_t *data, size_t len, size_t index, size_t total){
       StaticJsonDocument<100> doc;
@@ -662,7 +662,7 @@ void setup_wifi_web_server() {
       int position = doc["position"];
 
       if (position < 0 || position >= WIFI_MAX_APS) {
-        request->send(400, "application/json", "{\"success\":false,\"message\":\"Posición inválida\"}");
+        request->send(400, "application/json", "{\"success\":false,\"message\":\"Invalid position\"}");
         return;
       }
 
@@ -676,7 +676,7 @@ void setup_wifi_web_server() {
     }
   );
 
-  // Reconectar
+  // Reconnect
   wifiWebServer.on("/wifi/reconnect", HTTP_POST, [](AsyncWebServerRequest *request){
     request->send(200, "application/json", "{\"success\":true}");
     delay(100);
